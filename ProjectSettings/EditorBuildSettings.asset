@@ -12,5 +12,6 @@ EditorBuildSettings:
     path: Assets/Scenes/Lab1_Scene.unity
     guid: 8764e8c1b87345e5a8f33961b8b65e1b
   m_configObjects:
-    com.unity.xr.management.loader_settings: {fileID: 11400000, guid: 0fa1cc381a3f478f93a48539b17f169d, type: 2}
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
+    com.unity.xr.management.loader_settings: {fileID: 11400000, guid: 0fa1cc381a3f478f93a48539b17f169d, type: 2}
+    com.unity.xr.openxr.settings4: {fileID: 11400000, guid: cf2b2bf4051924a4b8ebdaca58178671, type: 2}
