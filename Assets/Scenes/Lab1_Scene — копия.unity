@@ -319,7 +319,7 @@ MeshRenderer:
   m_ReceiveShadows: 1
   m_RenderingLayerMask: 1
   m_Materials:
-  - {fileID: 10303, guid: 0000000000000000f000000000000000, type: 0}
+  - {fileID: 2100000, guid: 6204e5dd14f24243a7a034a8eda8357f, type: 2}
 --- !u!65 &1004
 BoxCollider:
   m_GameObject: {fileID: 1000}
@@ -361,7 +361,7 @@ MeshRenderer:
   m_ReceiveShadows: 1
   m_RenderingLayerMask: 1
   m_Materials:
-  - {fileID: 10303, guid: 0000000000000000f000000000000000, type: 0}
+  - {fileID: 2100000, guid: 5ef91c4064684a3eac5b7e4574daace9, type: 2}
 --- !u!65 &2004
 BoxCollider:
   m_GameObject: {fileID: 2000}
@@ -403,7 +403,7 @@ MeshRenderer:
   m_ReceiveShadows: 1
   m_RenderingLayerMask: 1
   m_Materials:
-  - {fileID: 10303, guid: 0000000000000000f000000000000000, type: 0}
+  - {fileID: 2100000, guid: 1690a4b39f0c45bf9d6023a1632bff79, type: 2}
 --- !u!65 &3004
 BoxCollider:
   m_GameObject: {fileID: 3000}
@@ -445,7 +445,7 @@ MeshRenderer:
   m_ReceiveShadows: 1
   m_RenderingLayerMask: 1
   m_Materials:
-  - {fileID: 10303, guid: 0000000000000000f000000000000000, type: 0}
+  - {fileID: 2100000, guid: 982a8d42959e4b19853b596f52ae638f, type: 2}
 --- !u!135 &4004
 SphereCollider:
   m_GameObject: {fileID: 4000}
