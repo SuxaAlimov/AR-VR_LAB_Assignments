@@ -1,0 +1,7 @@
+Participant,Condition,Speed,DegreesPerSecond,Comfort_1_to_5,Note,Object,Guess_m,Actual_m,AbsoluteError_m
+,Slow,0,10,,,,,,
+,Medium,1,30,,,,,,
+,Fast,2,60,,,,,,
+,Distance,,,,,Ref_Cube1m,,2,
+,Distance,,,,,Ref_Human1_7m,,5,
+,Distance,,,,,Ref_Sphere30cm,,10,
