@@ -47,8 +47,8 @@ public sealed class Lab5SpatialMenu : MonoBehaviour
         background.color = new Color(0.055f, 0.085f, 0.14f, 1f);
         background.raycastTarget = false;
 
-        AddText("Title", menu, "Spatial Menu", new Vector2(0, 112), 36);
-        modeLabel = AddText("Attachment Mode", menu, "", new Vector2(0, 75), 21);
+        AddText("Title", menu, "Spatial Menu", new Vector2(0, 112), 40);
+        modeLabel = AddText("Attachment Mode", menu, "", new Vector2(0, 75), 25);
         AddButton("ChangeColorButton", "Change color", 22, actions.ChangeColor);
         AddButton("SpawnObjectButton", "Spawn object", -44, actions.SpawnObject);
         AddButton("ResetSceneButton", "Reset scene", -110, actions.ResetScene);
@@ -87,7 +87,7 @@ public sealed class Lab5SpatialMenu : MonoBehaviour
         attachment = mode;
         headLock.enabled = mode == Attachment.Head;
         menu.SetParent(mode == Attachment.Hand ? rig.MenuHand : transform, false);
-        menu.localScale = Vector3.one * 0.00105f;
+        menu.localScale = Vector3.one * (rig.IsDesktop ? 0.00165f : 0.00125f);
         menu.localRotation = Quaternion.identity;
 
         if (mode == Attachment.Hand)
@@ -129,7 +129,7 @@ public sealed class Lab5SpatialMenu : MonoBehaviour
 
     private void AddButton(string name, string label, float y, UnityAction action)
     {
-        var rect = MakeRect(name, menu, new Vector2(0, y), new Vector2(326, 53));
+        var rect = MakeRect(name, menu, new Vector2(0, y), new Vector2(350, 56));
         var image = rect.gameObject.AddComponent<Image>();
         var button = rect.gameObject.AddComponent<Button>();
         button.targetGraphic = image;
@@ -140,7 +140,7 @@ public sealed class Lab5SpatialMenu : MonoBehaviour
         colors.selectedColor = colors.highlightedColor;
         button.colors = colors;
         button.onClick.AddListener(action);
-        AddText("Text", rect, label, Vector2.zero, 26);
+        AddText("Text", rect, label, Vector2.zero, 32);
     }
 
     private void OnDestroy()
