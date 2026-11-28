@@ -1,50 +1,49 @@
 using UnityEngine;
 
 #if UNITY_EDITOR
-using System.Collections.Generic;
 using Oculus.Interaction;
 using UnityEngine.InputSystem;
-using UnityEngine.XR;
 #endif
 
 public sealed class Lab4DesktopGrab : MonoBehaviour
 {
 #if UNITY_EDITOR
+    [SerializeField] private bool desktopPreview = true;
+    [SerializeField] private GameObject xrRig;
     [SerializeField] private Grabbable grabbable;
     [SerializeField] private Collider grabCollider;
 
     private const int MousePointer = -4004;
-    private readonly List<XRDisplaySubsystem> displays = new();
     private Camera previewCamera;
     private Plane dragPlane;
     private Pose pointerPose;
     private bool held;
+    private bool restoreRig;
+
+    private void Start()
+    {
+        if (!desktopPreview)
+            return;
+
+        restoreRig = xrRig.activeSelf;
+        xrRig.SetActive(false);
+
+        var cameraObject = new GameObject("Lab 4 Desktop Preview");
+        var cameraPosition = new Vector3(0f, 1.65f, -0.9f);
+        var lookAt = new Vector3(0f, 1.05f, 0.88f);
+        cameraObject.transform.SetPositionAndRotation(
+            cameraPosition, Quaternion.LookRotation(lookAt - cameraPosition));
+
+        previewCamera = cameraObject.AddComponent<Camera>();
+        previewCamera.stereoTargetEye = StereoTargetEyeMask.None;
+        previewCamera.depth = 100;
+        previewCamera.nearClipPlane = 0.05f;
+    }
 
     private void Update()
     {
-        SubsystemManager.GetSubsystems(displays);
-        foreach (var display in displays)
-        {
-            if (display.running)
-            {
-                StopPreview();
-                return;
-            }
-        }
-
         if (previewCamera == null)
-        {
-            var cameraObject = new GameObject("Lab 4 Desktop Preview");
-            cameraObject.transform.SetParent(transform, false);
-            cameraObject.transform.SetPositionAndRotation(
-                new Vector3(0f, 1.65f, -0.9f),
-                Quaternion.LookRotation(new Vector3(0f, 1.05f, 0.88f) -
-                                        new Vector3(0f, 1.65f, -0.9f)));
-            previewCamera = cameraObject.AddComponent<Camera>();
-            previewCamera.stereoTargetEye = StereoTargetEyeMask.None;
-            previewCamera.depth = 100;
-            previewCamera.nearClipPlane = 0.05f;
-        }
+            return;
 
         var mouse = Mouse.current;
         if (mouse == null || !Application.isFocused)
@@ -97,17 +96,18 @@ public sealed class Lab4DesktopGrab : MonoBehaviour
 
     private void OnDisable()
     {
-        StopPreview();
-    }
-
-    private void StopPreview()
-    {
         Release();
         if (previewCamera != null)
         {
             previewCamera.enabled = false;
             Destroy(previewCamera.gameObject);
             previewCamera = null;
+        }
+
+        if (restoreRig && xrRig != null)
+        {
+            xrRig.SetActive(true);
+            restoreRig = false;
         }
     }
 #endif
