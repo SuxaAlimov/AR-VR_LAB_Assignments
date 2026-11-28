@@ -513,6 +513,7 @@ GameObject:
   - component: {fileID: 3005}
   - component: {fileID: 94101}
   - component: {fileID: 94102}
+  - component: {fileID: 94103}
   m_Layer: 0
   m_Name: '[BuildingBlock] Cube'
   m_TagString: Untagged
@@ -2046,6 +2047,15 @@ MonoBehaviour:
   _whenMove:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &94103
+MonoBehaviour:
+  m_GameObject: {fileID: 282366917}
+  m_Enabled: 1
+  m_Script: {fileID: 11500000, guid: 3f1b3ca5215048b09ac73fe9e7bb10c3, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  grabbable: {fileID: 282366918}
+  grabCollider: {fileID: 282366920}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
