@@ -115,7 +115,7 @@ public sealed class Lab7View : MonoBehaviour
 
         string controls = trackingExercise
             ? $"WASD Move   |   RMB Look   |   T {(threeDof.simulate3Dof ? "3DoF" : "6DoF")}   |   J Pose jump"
-            : "WASD Move   |   RMB Look   |   Left click Place and save";
+            : "WASD Move   |   RMB Look   |   LMB Place   |   F Place at center";
         GUI.Box(new Rect(12, 12, 415, 27), controls);
     }
 
