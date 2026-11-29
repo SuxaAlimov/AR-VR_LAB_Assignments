@@ -16,6 +16,7 @@ public sealed class SceneQuery : MonoBehaviour
     [SerializeField] private bool useDeviceRoomOnQuest = true;
 
     private MRUK mruk;
+    private MRUKRoom currentRoom;
     private Lab7View view;
     private AnchorPersistence persistence;
     private GameObject floorMarker;
@@ -80,7 +81,9 @@ public sealed class SceneQuery : MonoBehaviour
 
         if (effectMesh.EffectMeshObjects.Count == 0)
             effectMesh.CreateMesh(room);
+        effectMesh.AddColliders();
         effectMesh.ToggleColliders = true;
+        currentRoom = room;
 
         var floor = room.GetFloorAnchor();
         var walls = room.GetWallAnchors();
@@ -109,9 +112,12 @@ public sealed class SceneQuery : MonoBehaviour
         if (view.IsDesktop)
         {
             var mouse = Mouse.current;
-            if (mouse == null || !mouse.leftButton.wasPressedThisFrame)
+            if (mouse != null && mouse.leftButton.wasPressedThisFrame)
+                ray = view.ViewCamera.ScreenPointToRay(mouse.position.ReadValue());
+            else if (Keyboard.current != null && Keyboard.current.fKey.wasPressedThisFrame)
+                ray = view.ViewCamera.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0));
+            else
                 return;
-            ray = view.ViewCamera.ScreenPointToRay(mouse.position.ReadValue());
         }
         else
         {
@@ -124,11 +130,16 @@ public sealed class SceneQuery : MonoBehaviour
             ray = new Ray(controller.position, controller.forward);
         }
 
-        if (!Physics.Raycast(ray, out var hit, 12f, surfaceMask, QueryTriggerInteraction.Ignore))
+        if (!Physics.Raycast(ray, out var hit, 12f, surfaceMask, QueryTriggerInteraction.Ignore) &&
+            !currentRoom.Raycast(ray, 12f, out hit, out _))
+        {
+            Debug.Log("SceneQuery: no room surface hit. Aim at the visible floor or wall.", this);
             return;
+        }
 
-        Quaternion alignment = Quaternion.FromToRotation(Vector3.up, hit.normal);
-        persistence.CreateAndSaveAnchor(hit.point + hit.normal * 0.026f, alignment, syntheticRoom);
+        Vector3 normal = Vector3.Dot(hit.normal, ray.direction) > 0f ? -hit.normal : hit.normal;
+        Quaternion alignment = Quaternion.FromToRotation(Vector3.up, normal);
+        persistence.CreateAndSaveAnchor(hit.point + normal * 0.03f, alignment, syntheticRoom);
     }
 
     private void OnDestroy()
