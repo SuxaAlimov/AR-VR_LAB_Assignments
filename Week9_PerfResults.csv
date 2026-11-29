@@ -1,0 +1,4 @@
+Condition,Batches,SetPassCalls,Triangles,Vertices,FPS,Notes
+Baseline,,,,,,
+After static batching,,,,,,
+After lighting bake,,,,,,
