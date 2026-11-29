@@ -173,3 +173,6 @@ LightingData.asset     binary
 # Keep the small Week 2 model self-contained for Unity import.
 /Assets/Models/Lab2Crate.fbx -filter -diff -merge -text -lfs
 /SourceModels/Lab2Crate.blend -filter -diff -merge -text -lfs
+
+# The short Week 9 cue fits directly in the repository.
+/Assets/Audio/Lab9Select.wav -filter -diff -merge -text -lfs
