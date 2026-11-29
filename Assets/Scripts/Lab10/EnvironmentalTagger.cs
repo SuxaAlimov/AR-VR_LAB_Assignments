@@ -11,7 +11,6 @@ public sealed class EnvironmentalTagger : MonoBehaviour
     private readonly List<GameObject> spawned = new();
     private SceneQuery roomQuery;
     private Lab7View view;
-    private TMP_FontAsset font;
 
     private void OnEnable()
     {
@@ -24,18 +23,11 @@ public sealed class EnvironmentalTagger : MonoBehaviour
     {
         roomQuery.RoomLoaded -= PlaceTags;
         ClearTags();
-        if (font != null)
-        {
-            Destroy(font);
-            font = null;
-        }
     }
 
     private void PlaceTags(MRUKRoom room)
     {
         ClearTags();
-        if (font == null)
-            font = TMP_FontAsset.CreateFontAsset(Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf"));
 
         Vector3 viewer = view.ViewCamera.transform.position;
         var floor = room.GetFloorAnchor();
@@ -75,7 +67,8 @@ public sealed class EnvironmentalTagger : MonoBehaviour
             ? Quaternion.LookRotation(direction, Vector3.up) : Quaternion.identity;
         var tag = Instantiate(infoTagPrefab, position, rotation);
         var label = tag.GetComponentInChildren<TMP_Text>(true);
-        label.font = font;
+        if (view.IsDesktop)
+            tag.transform.localScale *= 1.4f;
         label.text = content;
         spawned.Add(tag);
     }

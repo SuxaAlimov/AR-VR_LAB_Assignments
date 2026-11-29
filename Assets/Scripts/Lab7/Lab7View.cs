@@ -20,7 +20,6 @@ public sealed class Lab7View : MonoBehaviour
     private ThreeDofSimulator threeDof;
     private float yaw;
     private float pitch;
-    private TMP_FontAsset runtimeFont;
     private GameObject panel;
 
     private void Awake()
@@ -60,8 +59,7 @@ public sealed class Lab7View : MonoBehaviour
         label.transform.SetParent(panel.transform, false);
         var readout = label.AddComponent<TextMeshProUGUI>();
         readout.rectTransform.sizeDelta = new Vector2(560, 100);
-        runtimeFont = TMP_FontAsset.CreateFontAsset(Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf"));
-        readout.font = runtimeFont;
+        readout.font = TMP_Settings.defaultFontAsset;
         readout.fontSize = 23;
         readout.alignment = TextAlignmentOptions.Center;
         readout.color = Color.white;
@@ -127,7 +125,5 @@ public sealed class Lab7View : MonoBehaviour
     {
         if (panel != null)
             Destroy(panel);
-        if (runtimeFont != null)
-            Destroy(runtimeFont);
     }
 }

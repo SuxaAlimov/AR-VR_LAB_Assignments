@@ -176,3 +176,7 @@ LightingData.asset     binary
 
 # The short Week 9 cue fits directly in the repository.
 /Assets/Audio/Lab9Select.wav -filter -diff -merge -text -lfs
+
+# Bundle the small TMP Essential Resources binaries without LFS placeholders.
+"/Assets/TextMesh Pro/Fonts/LiberationSans.ttf" -filter -diff -merge -text -lfs
+"/Assets/TextMesh Pro/Sprites/EmojiOne.png" -filter -diff -merge -text -lfs
