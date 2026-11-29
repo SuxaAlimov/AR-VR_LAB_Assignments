@@ -11,6 +11,8 @@ public sealed class Lab7View : MonoBehaviour
     [SerializeField] private bool trackingExercise;
     [SerializeField] private bool desktopPreview = true;
 
+    [SerializeField] private string desktopInstructions;
+
     public Camera ViewCamera { get; private set; }
     public bool IsDesktop { get; private set; }
 
@@ -116,7 +118,9 @@ public sealed class Lab7View : MonoBehaviour
         string controls = trackingExercise
             ? $"WASD Move   |   RMB Look   |   T {(threeDof.simulate3Dof ? "3DoF" : "6DoF")}   |   J Pose jump"
             : "WASD Move   |   RMB Look   |   LMB Place   |   F Place at center";
-        GUI.Box(new Rect(12, 12, 415, 27), controls);
+        if (!string.IsNullOrEmpty(desktopInstructions))
+            controls = desktopInstructions;
+        GUI.Box(new Rect(12, 12, 465, 27), controls);
     }
 
     private void OnDestroy()

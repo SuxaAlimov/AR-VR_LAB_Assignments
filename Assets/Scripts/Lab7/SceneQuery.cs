@@ -4,7 +4,7 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.XR;
 
-[RequireComponent(typeof(Lab7View), typeof(AnchorPersistence))]
+[RequireComponent(typeof(Lab7View))]
 public sealed class SceneQuery : MonoBehaviour
 {
     [SerializeField] private GameObject effectMeshRoot;
@@ -14,6 +14,13 @@ public sealed class SceneQuery : MonoBehaviour
     [SerializeField] private Material surfaceMaterial;
     [SerializeField] private Transform controller;
     [SerializeField] private bool useDeviceRoomOnQuest = true;
+
+    [SerializeField] private bool loadRoomInDesktopPreview = true;
+    [SerializeField] private bool enablePlacement = true;
+    [SerializeField] private bool showFloorMarker = true;
+    [SerializeField] private bool hideEffectMeshOnDevice;
+
+    public event Action<MRUKRoom> RoomLoaded;
 
     private MRUK mruk;
     private MRUKRoom currentRoom;
@@ -28,6 +35,9 @@ public sealed class SceneQuery : MonoBehaviour
     private async void Start()
     {
         view = GetComponent<Lab7View>();
+        if (view.IsDesktop && !loadRoomInDesktopPreview)
+            return;
+
         persistence = GetComponent<AnchorPersistence>();
         mruk = MRUK.Instance;
         effectMesh = effectMeshRoot != null ? effectMeshRoot.GetComponentInChildren<EffectMesh>(true) : null;
@@ -43,7 +53,7 @@ public sealed class SceneQuery : MonoBehaviour
         effectMesh.Layer = surfaceLayer;
         effectMesh.Colliders = true;
         effectMesh.MeshMaterial = surfaceMaterial;
-        effectMesh.HideMesh = false;
+        effectMesh.HideMesh = hideEffectMeshOnDevice && !syntheticRoom;
         mruk.SceneLoadedEvent.AddListener(OnSceneLoaded);
 
         try
@@ -89,7 +99,7 @@ public sealed class SceneQuery : MonoBehaviour
         var walls = room.GetWallAnchors();
         Debug.Log($"SceneQuery: found {walls.Count} wall anchor(s).", this);
 
-        if (floor != null)
+        if (showFloorMarker && floor != null)
         {
             if (floorMarker != null)
                 Destroy(floorMarker);
@@ -98,14 +108,15 @@ public sealed class SceneQuery : MonoBehaviour
             Debug.Log($"SceneQuery: floor marker placed at {position}.", this);
         }
 
-        if (!roomReady)
+        if (!roomReady && enablePlacement && persistence != null)
             persistence.LoadSavedAnchor(syntheticRoom);
         roomReady = true;
+        RoomLoaded?.Invoke(room);
     }
 
     private void Update()
     {
-        if (!roomReady || currentRoom == null)
+        if (!enablePlacement || persistence == null || !roomReady || currentRoom == null)
             return;
 
         Ray ray;
