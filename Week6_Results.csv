@@ -1,0 +1,4 @@
+Participant,Condition,Duration_s,ComfortRating,Notes
+,Teleport only,30,,
+,Continuous with vignette,30,,
+,Continuous without vignette,30,,
