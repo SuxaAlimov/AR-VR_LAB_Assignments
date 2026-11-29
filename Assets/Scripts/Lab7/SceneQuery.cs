@@ -105,7 +105,7 @@ public sealed class SceneQuery : MonoBehaviour
 
     private void Update()
     {
-        if (!roomReady)
+        if (!roomReady || currentRoom == null)
             return;
 
         Ray ray;
@@ -130,16 +130,68 @@ public sealed class SceneQuery : MonoBehaviour
             ray = new Ray(controller.position, controller.forward);
         }
 
-        if (!Physics.Raycast(ray, out var hit, 12f, surfaceMask, QueryTriggerInteraction.Ignore) &&
-            !currentRoom.Raycast(ray, 12f, out hit, out _))
+        if (!TryGetSurface(ray, out Vector3 point, out Vector3 normal))
         {
             Debug.Log("SceneQuery: no room surface hit. Aim at the visible floor or wall.", this);
             return;
         }
 
-        Vector3 normal = Vector3.Dot(hit.normal, ray.direction) > 0f ? -hit.normal : hit.normal;
+        if (Vector3.Dot(normal, ray.direction) > 0f)
+            normal = -normal;
         Quaternion alignment = Quaternion.FromToRotation(Vector3.up, normal);
-        persistence.CreateAndSaveAnchor(hit.point + normal * 0.03f, alignment, syntheticRoom);
+        persistence.CreateAndSaveAnchor(point + normal * 0.03f, alignment, syntheticRoom);
+    }
+
+    private bool TryGetSurface(Ray ray, out Vector3 point, out Vector3 normal)
+    {
+        const float maxDistance = 12f;
+        if (Physics.Raycast(ray, out var hit, maxDistance, surfaceMask, QueryTriggerInteraction.Ignore))
+        {
+            point = hit.point;
+            normal = hit.normal;
+            return true;
+        }
+
+        // A synthetic room can have visible planes without usable mesh colliders.
+        // Intersect its bounded floor and wall planes directly.
+        float distance = maxDistance;
+        point = Vector3.zero;
+        normal = Vector3.zero;
+        bool found = TryAnchorPlane(currentRoom.GetFloorAnchor(), ray, ref distance, ref point, ref normal);
+        var walls = currentRoom.GetWallAnchors();
+        if (walls != null)
+        {
+            foreach (var wall in walls)
+                found |= TryAnchorPlane(wall, ray, ref distance, ref point, ref normal);
+        }
+        return found;
+    }
+
+    private static bool TryAnchorPlane(MRUKAnchor anchor, Ray ray, ref float closest,
+        ref Vector3 point, ref Vector3 normal)
+    {
+        if (anchor == null || !anchor.PlaneRect.HasValue)
+            return false;
+
+        Transform anchorTransform = anchor.transform;
+        Vector3 planeNormal = anchorTransform.forward;
+        float denominator = Vector3.Dot(planeNormal, ray.direction);
+        if (Mathf.Abs(denominator) < 0.0001f)
+            return false;
+
+        float distance = Vector3.Dot(anchorTransform.position - ray.origin, planeNormal) / denominator;
+        if (distance <= 0f || distance >= closest)
+            return false;
+
+        Vector3 candidate = ray.GetPoint(distance);
+        Vector3 local = anchorTransform.InverseTransformPoint(candidate);
+        if (!anchor.PlaneRect.Value.Contains(new Vector2(local.x, local.y)))
+            return false;
+
+        closest = distance;
+        point = candidate;
+        normal = planeNormal;
+        return true;
     }
 
     private void OnDestroy()
